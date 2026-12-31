@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Наш маленький мир ❤️</title>
+<style>
+:root{--bg1:#28091f;--bg2:#791044;--accent:#ff4f91;--card:rgba(255,255,255,.09)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:#fff;text-align:center;background:linear-gradient(135deg,var(--bg1),var(--bg2));background-attachment:fixed;transition:background .4s}
+button{cursor:pointer;border:0;padding:12px 21px;margin:6px;border-radius:13px;color:#fff;background:var(--accent);font-size:16px;transition:.2s}
+button:hover{filter:brightness(1.15);transform:translateY(-2px)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+input,textarea,select{padding:13px;border:1px solid #ffffff30;border-radius:10px;font-size:16px;margin:7px;max-width:100%}
+input:not([type=color]){width:90%;max-width:340px}textarea{width:95%;resize:vertical}
+.screen{display:none;min-height:100vh;padding:25px 14px}.active{display:block}
+.card{max-width:750px;margin:25px auto;padding:25px;border-radius:20px;background:var(--card);border:1px solid #ffffff25;backdrop-filter:blur(10px)}
+h1{color:#ffb5d1}.menu{display:flex;justify-content:center;flex-wrap:wrap;max-width:850px;margin:25px auto;gap:7px}.menu button{min-width:140px}
+.error{color:#ffaaaa}.small{font-size:13px;opacity:.75}.status{font-size:13px;opacity:.8;margin:10px}.show-pass{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);font-size:14px;padding:9px 18px}
+/* 3D heart */
+.heart-area{width:min(390px,90vw);height:350px;margin:20px auto;perspective:900px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none}.heart-area:active{cursor:grabbing}
+#heart{width:260px;height:260px;position:relative;transform-style:preserve-3d;pointer-events:none;transition:transform .04s linear}
+#heart span{position:absolute;left:50%;top:50%;font-size:12px;font-weight:bold;color:#ff69a7;text-shadow:0 0 8px #ff5b9b;white-space:nowrap}
+/* tree */
+.tree-container{width:290px;height:350px;margin:35px auto 15px;position:relative}.tree-star{font-size:40px;position:absolute;top:-5px;left:125px;z-index:4}
+.tree-part{position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:solid transparent;border-right:solid transparent;border-bottom:solid #269c60;filter:drop-shadow(0 3px 4px #0005)}
+.tree-part.one{top:38px;border-left-width:65px;border-right-width:65px;border-bottom-width:115px}.tree-part.two{top:105px;border-left-width:95px;border-right-width:95px;border-bottom-width:135px}.tree-part.three{top:185px;border-left-width:125px;border-right-width:125px;border-bottom-width:125px}
+.tree-trunk{position:absolute;bottom:0;left:120px;font-size:48px;z-index:1}.tree-decoration{position:absolute;z-index:3;font-size:19px}.d1{top:90px;left:125px}.d2{top:150px;left:80px}.d3{top:195px;left:175px}.d4{top:240px;left:120px}.d5{top:180px;left:135px}
+.gifts{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:25px auto;max-width:600px}.gift{background:rgba(255,255,255,.12);font-size:35px;width:82px;height:82px;padding:5px}
+.opened-gifts-card{max-width:650px;margin:20px auto;padding:20px;background:rgba(255,255,255,.09);border:1px solid #ffffff25;border-radius:18px;text-align:left}.opened-gifts-card h3{text-align:center;color:#ffb5d1}#openedGiftList{padding-left:25px}#openedGiftList li{padding:13px;margin:10px 0;background:rgba(255,255,255,.09);border-radius:11px;overflow-wrap:anywhere;line-height:1.5}.empty-message{text-align:center;opacity:.7;padding:12px}
+/* quizzes */
+.question{background:#ffffff0d;border-radius:13px;padding:15px;margin:15px 0;text-align:left}.question h3{font-size:17px}.answer{display:block;width:100%;margin:7px 0;text-align:left;background:#ffffff20}.answer.selected{background:#c52d72;outline:2px solid #ff9cc5}.result{font-size:19px;color:#ffc0d9;margin:15px}
+/* wishes */
+.wish-item{text-align:left;padding:16px;margin:12px 0;background:rgba(255,255,255,.10);border:1px solid #ffffff20;border-radius:13px;overflow-wrap:anywhere}.wish-author{font-weight:bold;color:#ffb5d1;margin-bottom:8px}.wish-date{font-size:12px;opacity:.65;margin-top:10px}#wishList{padding:0;list-style:none}
+/* admin */
+.admin-item{text-align:left;background:#ffffff12;padding:17px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}.admin-item details{margin-top:12px}.admin-item summary{cursor:pointer;color:#ffb5d1}.admin-item details p{padding:8px;border-bottom:1px solid #ffffff20}.danger{background:#a52c4e}
+@media(max-width:500px){h1{font-size:25px}.tree-container{transform:scale(.9);margin-bottom:0}.heart-area{height:300px}.card{padding:17px}}
+</style>
+</head>
+<body>
+
+<section id="login" class="screen active">
+  <div class="card" style="margin-top:80px">
+    <h1>❤️ Добро пожаловать ❤️</h1>
+    <p>Этот сайт создан специально для тебя</p>
+    <input id="username" placeholder="Логин" autocomplete="username"><br>
+    <div id="adminEmailBox" style="display:none">
+      <input id="adminEmail" type="email" placeholder="Email администратора Supabase" autocomplete="username">
+      <p class="small">Укажи email, с которым создан пользователь в Supabase Authentication.</p>
+    </div>
+    <input id="password" type="password" placeholder="Пароль" autocomplete="current-password"><br>
+    <button type="button" class="show-pass" id="showPasswordButton" onclick="togglePassword()">👁 Показать пароль</button><br>
+    <button id="loginButton" onclick="login()">Войти ❤️</button>
+    <p id="error" class="error" role="alert"></p>
+    <p class="small">Для входа администратора используй логин admin, email и пароль учётной записи Supabase.</p>
+    <p id="connectionStatus" class="status">Проверка подключения к общей базе...</p>
+  </div>
+</section>
+
+<section id="home" class="screen">
+  <h1>❤️ Наш маленький мир ❤️</h1><p>Выбери интересующий тебя раздел</p>
+  <div class="menu">
+    <button onclick="show('heartPage')">❤️ 3D Сердце</button>
+    <button onclick="show('ksusha')">🌸 Про Ксюшу</button>
+    <button onclick="show('sergey')">💙 Про Сергея</button>
+    <button onclick="show('wishes')">💌 Пожелания</button>
+    <button onclick="show('treePage')">🎄 Ёлка</button>
+    <button onclick="show('settings')">⚙️ Настройки</button>
+  </div>
+  <div class="card"><h2>✨ Наш особенный мир ✨</h2><p>Здесь тебя ждут сюрпризы и приятные моменты.</p></div>
+  <button onclick="logout()">Выйти</button>
+</section>
+
+<section id="heartPage" class="screen">
+  <h1>Наше 3D-сердце ❤️</h1><p>Сердце, наполненное словами LOVE</p>
+  <div class="heart-area" id="heartArea"><div id="heart"></div></div>
+  <p>Зажми сердце мышкой или пальцем и вращай его.</p>
+  <button onclick="resetHeart()">Вернуть положение</button><button onclick="show('home')">Назад</button>
+</section>
+
+<section id="ksusha" class="screen">
+  <h1>🌸 Насколько хорошо ты знаешь Ксюшу?</h1><div class="card" id="quizK"></div><button onclick="show('home')">Назад</button>
+</section>
+<section id="sergey" class="screen">
+  <h1>💙 Насколько хорошо ты знаешь Сергея?</h1><div class="card" id="quizS"></div><button onclick="show('home')">Назад</button>
+</section>
+
+<section id="wishes" class="screen">
+  <h1>💌 Твои пожелания</h1>
+  <div class="card">
+    <p>Напиши своё имя и пожелание ❤️</p>
+    <input id="wishAuthor" type="text" maxlength="80" placeholder="Кто пишет?"><br>
+    <textarea id="wishText" rows="4" maxlength="2000" placeholder="Напиши здесь своё пожелание..."></textarea><br>
+    <button id="saveWishButton" onclick="saveWish()">Добавить пожелание ❤️</button>
+    <button onclick="downloadWishes()">⬇ Скачать все пожелания</button>
+    <p class="small">Общий список виден всем посетителям этого сайта.</p>
+    <h3>Общий список пожеланий:</h3>
+    <div id="wishList"></div><p id="wishEmpty" class="small"></p>
+  </div>
+  <button onclick="show('home')">Назад</button>
+</section>
+
+<section id="treePage" class="screen">
+  <h1>🎄 Новогодняя ёлочка 🎄</h1><p>Выбирай подарок и открывай сюрприз!</p>
+  <div class="tree-container">
+    <div class="tree-star">⭐</div><div class="tree-part one"></div><div class="tree-part two"></div><div class="tree-part three"></div>
+    <span class="tree-decoration d1">🔴</span><span class="tree-decoration d2">⭐</span><span class="tree-decoration d3">🔴</span><span class="tree-decoration d4">⭐</span><span class="tree-decoration d5">🔴</span>
+    <div class="tree-trunk">🪵</div>
+  </div>
+  <p>Твои подарки:</p>
+  <div class="gifts">
+    <button class="gift" onclick="openGift(0)">🎁</button><button class="gift" onclick="openGift(1)">🎁</button><button class="gift" onclick="openGift(2)">🎁</button><button class="gift" onclick="openGift(3)">🎁</button><button class="gift" onclick="openGift(4)">🎁</button>
+  </div>
+  <div class="opened-gifts-card"><h3>💝 Все открытые пожелания</h3><ol id="openedGiftList"></ol><p id="openedGiftEmpty" class="empty-message">Пока ты не открыла ни одного подарка.</p></div>
+  <button onclick="show('home')">Назад</button>
+</section>
+
+<section id="settings" class="screen">
+  <h1>⚙️ Настройки сайта</h1>
+  <div class="card"><h3>Выбери цвет фона</h3><input type="color" id="bgColor" value="#791044" onchange="changeColor(this.value)">
+    <p>Готовые цвета:</p>
+    <button onclick="changeColor('#791044')">Розовый</button><button onclick="changeColor('#123d63')">Синий</button><button onclick="changeColor('#174b36')">Зелёный</button><button onclick="changeColor('#33204e')">Фиолетовый</button><button onclick="changeColor('#252525')">Чёрный</button><br>
+    <button onclick="changeColor('#791044')">Вернуть исходный цвет</button>
+  </div><button onclick="show('home')">Назад</button>
+</section>
+
+<section id="admin" class="screen">
+  <h1>👑 Панель администратора</h1>
+  <div class="card">
+    <h2>📊 Пройденные опросы</h2><p id="stats"></p><div id="adminResults"></div>
+    <button onclick="loadAdmin()">Обновить</button><button onclick="exportResults()">Скачать результаты опросов (JSON)</button><button class="danger" onclick="clearResults()">Очистить результаты опросов</button>
+  </div>
+  <div class="card">
+    <h2>💌 Все пожелания</h2><p id="wishStats"></p><div id="adminWishes"></div>
+    <button onclick="downloadWishes()">Скачать все пожелания (CSV)</button><button class="danger" onclick="clearWishes()">Удалить все пожелания</button>
+  </div>
+  <button onclick="show('home')">На главную</button><button onclick="logout()">Выйти</button>
+</section>
+
+<!-- Supabase JS v2 из официального CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+
+/* ==========================================================
+   НАСТРОЙКА SUPABASE — ЗАМЕНИ ДВА ЗНАЧЕНИЯ НИЖЕ.
+   Здесь нужен Project URL и publishable key (или legacy anon key).
+   НИКОГДА не вставляй сюда service_role/secret key.
+========================================================== */
+const SUPABASE_URL = 'https://estjketobaisjjecozii.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_MXGGIhjzAia0p2m_3W5RXQ_13_uEhWG';
+
+const SUPABASE_CONFIGURED =
+  SUPABASE_URL.startsWith('https://') &&
+  SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_');
+
+let db = null;
+if (window.supabase && SUPABASE_CONFIGURED) {
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+}
+
+let currentUser = '';
+let adminSession = false;
+const gifts = [
+  '🎉 Пусть каждый день приносит радость и улыбки!',
+  '❤️ Желаю тебе много счастья, любви и добра!',
+  '✨ Пусть все твои мечты обязательно сбываются!',
+  '🌸 Желаю море улыбок и приятных моментов!',
+  '🎄 Пусть Новый год будет самым волшебным!'
+];
+let openedGifts = readLocalArray('openedGifts');
+
+function readLocalArray(key) {
+  try { const value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; }
+  catch { return []; }
+}
+function escapeError(error) { return error && error.message ? error.message : String(error || 'Неизвестная ошибка'); }
+function setConnectionStatus(message) {
+  const el = document.getElementById('connectionStatus');
+  if (el) el.textContent = message;
+}
+if (!db) {
+  setConnectionStatus('База не настроена: добавь URL и publishable key в код.');
+} else {
+  setConnectionStatus('Адрес проекта и публичный ключ Supabase добавлены.');
+}
+
+/* Навигация */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'wishes') loadWishes();
+  if (id === 'treePage') { loadGifts(); loadOpenedGiftMessages(); }
+  if (id === 'admin') loadAdmin();
+}
+
+/* Вход: обычный вход остаётся демонстрационным; админ проверяется Supabase Auth. */
+async function login() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const email = document.getElementById('adminEmail').value.trim();
+  const errorEl = document.getElementById('error');
+  const button = document.getElementById('loginButton');
+  errorEl.textContent = '';
+
+  if (username.toLowerCase() === 'admin') {
+    if (!db) { errorEl.textContent = 'Не удалось создать подключение к Supabase. Проверь интернет и загрузи страницу заново.'; return; }
+    if (!email) { errorEl.textContent = 'Для входа администратора введи email своей учётной записи Supabase.'; return; }
+    if (!password) { errorEl.textContent = 'Введи пароль учётной записи Supabase.'; return; }
+
+    button.disabled = true;
+    button.textContent = 'Проверяем вход...';
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
+    if (error || !data.user) {
+      button.disabled = false;
+      button.textContent = 'Войти ❤️';
+      errorEl.textContent = 'Не удалось войти в Supabase: ' + escapeError(error || 'Пользователь не найден.');
+      return;
+    }
+
+    // Дополнительно проверяем, что UID этого аккаунта внесён в admin_users.
+    const { data: adminRecord, error: roleError } = await db
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', data.user.id)
+      .maybeSingle();
+
+    if (roleError || !adminRecord) {
+      await db.auth.signOut();
+      button.disabled = false;
+      button.textContent = 'Войти ❤️';
+      errorEl.textContent = roleError
+        ? 'Не удалось проверить права администратора: ' + escapeError(roleError)
+        : 'Этот аккаунт не добавлен в admin_users. Проверь UID в Supabase.';
+      return;
+    }
+
+    button.disabled = false;
+    button.textContent = 'Войти ❤️';
+    adminSession = true;
+    currentUser = 'Администратор';
+    show('admin');
+    return;
+  }
+
+  if (username === 'Ксюша' && password === '30112009') {
+    currentUser = 'Ксюша';
+    show('home');
+    return;
+  }
+
+  errorEl.textContent = 'Неверный логин или пароль ❤️';
+}
+document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+document.getElementById('username').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+document.getElementById('username').addEventListener('input', () => {
+  const isAdmin = document.getElementById('username').value.trim().toLowerCase() === 'admin';
+  document.getElementById('adminEmailBox').style.display = isAdmin ? 'block' : 'none';
+});
+function togglePassword() {
+  const input = document.getElementById('password');
+  const button = document.getElementById('showPasswordButton');
+  input.type = input.type === 'password' ? 'text' : 'password';
+  button.textContent = input.type === 'password' ? '👁 Показать пароль' : '🙈 Скрыть пароль';
+}
+async function logout() {
+  if (db && adminSession) await db.auth.signOut();
+  adminSession = false;
+  currentUser = '';
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+  document.getElementById('password').type = 'password';
+  document.getElementById('showPasswordButton').textContent = '👁 Показать пароль';
+  document.getElementById('error').textContent = '';
+  show('login');
+}
+
+/* Сердце: ручное вращение мышью/пальцем */
+const heart = document.getElementById('heart');
+const area = document.getElementById('heartArea');
+let rotX = -10, rotY = 0, dragging = false, lastX = 0, lastY = 0;
+for (let i = 0; i < 350; i++) {
+  const t = Math.random() * Math.PI * 2;
+  const scale = Math.sqrt(Math.random());
+  let x = 16 * Math.pow(Math.sin(t), 3);
+  let z = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+  x *= scale; z *= scale;
+  const span = document.createElement('span');
+  span.textContent = 'LOVE';
+  span.style.left = `calc(50% + ${x*7}px)`;
+  span.style.top = `calc(50% - ${z*7}px)`;
+  span.style.transform = `translate(-50%,-50%) translateZ(${(Math.random()-.5)*75}px)`;
+  heart.appendChild(span);
+}
+function updateHeart() { heart.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`; }
+function stopDrag() { dragging = false; }
+updateHeart();
+area.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; area.setPointerCapture(e.pointerId); });
+area.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  rotY += (e.clientX-lastX)*.8; rotX -= (e.clientY-lastY)*.8;
+  rotX = Math.max(-180, Math.min(180, rotX));
+  lastX = e.clientX; lastY = e.clientY; updateHeart();
+});
+area.addEventListener('pointerup', stopDrag);
+area.addEventListener('pointercancel', stopDrag);
+area.addEventListener('lostpointercapture', stopDrag);
+function resetHeart() { rotX = -10; rotY = 0; updateHeart(); }
+
+/* Викторины */
+const questionsK = [
+  {q:'1. Как зовут главную героиню этого сайта?',a:['Ксюша','Маша','Аня'],c:0},
+  {q:'2. Какой цвет глаз Ксюши?',a:['Голубые','Карие','Зелёные'],c:1},
+  {q:'3. Что она больше всего любит?',a:['Спорт','Театральную студию','Рисование'],c:1},
+  {q:'4. Где её малая родина?',a:['Московская область','Брянская область','Тверская область'],c:1},
+  {q:'5. Сколько ей лет?',a:['16','17','18'],c:1},
+  {q:'6. Любимые цветы?',a:['Розы','Тюльпаны','Пионы'],c:2},
+  {q:'7. Любимая музыка?',a:['Поп','Рок','Другая'],c:-1},
+  {q:'8. Любимый сюжет фильма?',a:['Комедия','Драма','Приключения'],c:-1},
+  {q:'9. Любимый сериал?',a:['Первый вариант','Второй вариант','Третий вариант'],c:-1},
+  {q:'10. Любимый фильм?',a:['Первый вариант','Второй вариант','Третий вариант'],c:-1},
+  {q:'11. Любимое блюдо?',a:['Пицца','Паста','Другое'],c:-1}
+];
+const questionsS = [
+  {q:'1. Как зовут героя этой викторины?',a:['Сергей','Александр','Дмитрий'],c:0},
+  {q:'2. Какой раздел сайта посвящён подаркам?',a:['Сердце','Ёлка','Пожелания'],c:1},
+  {q:'3. Сколько разделов в главном меню?',a:['Три','Четыре','Шесть'],c:2}
+];
+const quizAnswers = {quizK:[], quizS:[]};
+const submitted = {quizK:false, quizS:false};
+function createQuiz(id, questions) {
+  const container = document.getElementById(id);
+  let html = '<p>Как тебя зовут? (это имя увидит администратор)</p><input id="'+id+'Participant" maxlength="80" placeholder="Твоё имя">';
+  questions.forEach((q,i) => {
+    html += `<div class="question"><h3>${q.q}</h3>`;
+    q.a.forEach((a,j) => { html += `<button type="button" class="answer" onclick="chooseAnswer('${id}',${i},${j})">${a}</button>`; });
+    html += '</div>';
+  });
+  html += `<button type="button" id="${id}Submit" onclick="checkQuiz('${id}')">Завершить опрос ❤️</button><div class="result" id="${id}Result"></div>`;
+  container.innerHTML = html;
+}
+function chooseAnswer(id,q,a) {
+  if (submitted[id]) return;
+  quizAnswers[id][q] = a;
+  const question = document.querySelectorAll(`#${id} .question`)[q];
+  question.querySelectorAll('.answer').forEach((button,i) => button.classList.toggle('selected', i === a));
+}
+async function checkQuiz(id) {
+  if (submitted[id]) { alert('Этот опрос уже отправлен на этом открытии страницы.'); return; }
+  if (!db) { alert('Общая база не настроена. Добавь URL и ключ Supabase в код.'); return; }
+  const questions = id === 'quizK' ? questionsK : questionsS;
+  const answers = quizAnswers[id];
+  if (answers.filter(x => x !== undefined).length !== questions.length) { alert('Ответь сначала на все вопросы ❤️'); return; }
+  const score = questions.reduce((sum,q,i) => sum + (q.c === -1 || answers[i] === q.c ? 1 : 0), 0);
+  const participant = document.getElementById(id+'Participant').value.trim() || currentUser || 'Не указано';
+  const payload = {
+    quiz: id === 'quizK' ? 'Ксюша' : 'Сергей',
+    participant,
+    date: new Date().toLocaleString('ru-RU'),
+    score,
+    total: questions.length,
+    answers: questions.map((q,i) => ({question:q.q, answer:q.a[answers[i]], correct:q.c === -1 ? 'Любой вариант' : q.a[q.c], isCorrect:q.c === -1 || answers[i] === q.c}))
+  };
+  const button = document.getElementById(id+'Submit');
+  button.disabled = true; button.textContent = 'Сохраняем...';
+  const { error } = await db.from('quiz_results').insert(payload);
+  if (error) {
+    button.disabled = false; button.textContent = 'Завершить опрос ❤️';
+    alert('Не удалось сохранить результат в общей базе: ' + escapeError(error));
+    return;
+  }
+  submitted[id] = true;
+  document.querySelectorAll(`#${id} .answer`).forEach(b => b.disabled = true);
+  document.getElementById(id+'Result').textContent = `Опрос сохранён! Результат: ${score} из ${questions.length} ❤️`;
+  button.textContent = 'Опрос отправлен';
+}
+createQuiz('quizK', questionsK);
+createQuiz('quizS', questionsS);
+
+/* Пожелания: общий публичный список Supabase */
+function renderWish(container, wish) {
+  const item = document.createElement('div'); item.className = 'wish-item';
+  const author = document.createElement('div'); author.className = 'wish-author'; author.textContent = '👤 ' + (wish.author || 'Имя не указано');
+  const message = document.createElement('div'); message.textContent = wish.text || ''; 
+  const date = document.createElement('div'); date.className = 'wish-date';
+  date.textContent = '📅 ' + (wish.date || (wish.created_at ? new Date(wish.created_at).toLocaleString('ru-RU') : 'Дата неизвестна'));
+  item.append(author,message,date); container.appendChild(item);
+}
+async function fetchWishes() {
+  if (!db) throw new Error('Supabase не настроен.');
+  const { data, error } = await db.from('wishes').select('id,author,text,date,created_at').order('created_at',{ascending:false});
+  if (error) throw error;
+  return data || [];
+}
+async function loadWishes() {
+  const list = document.getElementById('wishList');
+  const empty = document.getElementById('wishEmpty');
+  list.innerHTML = ''; empty.textContent = 'Загружаем общий список...';
+  try {
+    const wishes = await fetchWishes();
+    empty.textContent = wishes.length ? '' : 'Пока пожеланий нет. Напиши первое! ❤️';
+    wishes.forEach(w => renderWish(list,w));
+  } catch (error) { empty.textContent = 'Не удалось загрузить пожелания: ' + escapeError(error); }
+}
+async function saveWish() {
+  if (!db) { alert('Общая база не настроена. Добавь URL и ключ Supabase в код.'); return; }
+  const authorInput = document.getElementById('wishAuthor');
+  const textInput = document.getElementById('wishText');
+  const author = authorInput.value.trim() || currentUser || 'Имя не указано';
+  const message = textInput.value.trim();
+  if (!message) { alert('Сначала напиши пожелание ❤️'); return; }
+  if (author.length > 80 || message.length > 2000) { alert('Имя или пожелание слишком длинное.'); return; }
+  const button = document.getElementById('saveWishButton');
+  button.disabled = true; button.textContent = 'Отправляем...';
+  const { error } = await db.from('wishes').insert({author,text:message,date:new Date().toLocaleString('ru-RU')});
+  button.disabled = false; button.textContent = 'Добавить пожелание ❤️';
+  if (error) { alert('Не удалось сохранить пожелание: ' + escapeError(error)); return; }
+  textInput.value = '';
+  await loadWishes();
+}
+function csvCell(value) { return '"' + String(value ?? '').replace(/"/g,'""') + '"'; }
+function downloadFile(filename, content, type) {
+  const blob = new Blob([content],{type});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a'); link.href = url; link.download = filename;
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+async function downloadWishes() {
+  try {
+    const wishes = await fetchWishes();
+    if (!wishes.length) { alert('Пока нет пожеланий для скачивания.'); return; }
+    const rows = [['Имя автора','Пожелание','Дата'], ...wishes.map(w => [w.author,w.text,w.date || (w.created_at ? new Date(w.created_at).toLocaleString('ru-RU') : '')])];
+    const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(';')).join('\r\n');
+    downloadFile('pozhelaniya.csv',csv,'text/csv;charset=utf-8;');
+  } catch (error) { alert('Не удалось скачать пожелания: ' + escapeError(error)); }
+}
+
+/* Подарки: список открытий локальный на конкретном браузере */
+function loadGifts() {
+  document.querySelectorAll('.gift').forEach((button,index) => { button.textContent = openedGifts.includes(index) ? '💝' : '🎁'; });
+}
+function loadOpenedGiftMessages() {
+  const list = document.getElementById('openedGiftList');
+  const empty = document.getElementById('openedGiftEmpty');
+  list.innerHTML = '';
+  if (!openedGifts.length) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  openedGifts.forEach(index => {
+    const li = document.createElement('li');
+    const title = document.createElement('strong'); title.textContent = 'Подарок №' + (index+1);
+    const message = document.createElement('div'); message.textContent = gifts[index];
+    li.append(title,message); list.appendChild(li);
+  });
+}
+function openGift(index) {
+  if (!openedGifts.includes(index)) {
+    openedGifts.push(index);
+    localStorage.setItem('openedGifts',JSON.stringify(openedGifts));
+  }
+  loadGifts(); loadOpenedGiftMessages();
+}
+
+/* Цвет темы */
+function changeColor(color) {
+  if (!/^#[0-9a-f]{6}$/i.test(color)) return;
+  const r = parseInt(color.slice(1,3),16), g = parseInt(color.slice(3,5),16), b = parseInt(color.slice(5,7),16);
+  const darker = `rgb(${Math.round(r*.35)},${Math.round(g*.25)},${Math.round(b*.35)})`;
+  document.documentElement.style.setProperty('--bg1',darker);
+  document.documentElement.style.setProperty('--bg2',color);
+  localStorage.setItem('siteColor',color);
+  document.getElementById('bgColor').value = color;
+}
+const savedColor = localStorage.getItem('siteColor');
+if (savedColor) changeColor(savedColor);
+
+/* Админка: чтение таблицы результатов разрешено только admin UUID политикой RLS */
+async function loadAdmin() {
+  if (!db || !adminSession) { document.getElementById('stats').textContent = 'Войди через учётную запись администратора Supabase.'; return; }
+  const container = document.getElementById('adminResults');
+  container.textContent = 'Загружаем результаты...';
+  const { data: results, error } = await db.from('quiz_results').select('*').order('created_at',{ascending:false});
+  if (error) { container.textContent = 'Ошибка загрузки результатов: ' + escapeError(error); return; }
+  document.getElementById('stats').textContent = 'Всего пройдено опросов: ' + results.length;
+  container.innerHTML = '';
+  if (!results.length) container.textContent = 'Пока никто не прошёл опросы.';
+  (results || []).forEach(r => {
+    const item = document.createElement('div'); item.className = 'admin-item';
+    const h = document.createElement('h3'); h.textContent = 'Опрос: ' + r.quiz;
+    const who = document.createElement('p'); who.textContent = 'Кто проходил: ' + (r.participant || 'Не указано');
+    const date = document.createElement('p'); date.textContent = 'Дата: ' + (r.created_at ? new Date(r.created_at).toLocaleString('ru-RU') : 'Не указана');
+    const score = document.createElement('p'); score.textContent = 'Баллы: ' + r.score + ' из ' + r.total;
+    const details = document.createElement('details'); const summary = document.createElement('summary'); summary.textContent = 'Посмотреть все ответы'; details.appendChild(summary);
+    (Array.isArray(r.answers) ? r.answers : []).forEach(a => { const p = document.createElement('p'); p.textContent = `${a.question} | Ответ: ${a.answer} | Правильный ответ: ${a.correct}`; details.appendChild(p); });
+    item.append(h,who,date,score,details); container.appendChild(item);
+  });
+  await loadAdminWishes();
+}
+async function loadAdminWishes() {
+  const container = document.getElementById('adminWishes');
+  try {
+    const wishes = await fetchWishes();
+    document.getElementById('wishStats').textContent = 'Всего получено пожеланий: ' + wishes.length;
+    container.innerHTML = '';
+    if (!wishes.length) container.textContent = 'Пока никто не оставил пожеланий.';
+    wishes.forEach(w => renderWish(container,w));
+  } catch (error) { container.textContent = 'Ошибка загрузки пожеланий: ' + escapeError(error); }
+}
+async function exportResults() {
+  if (!db || !adminSession) { alert('Сначала войди как администратор.'); return; }
+  const { data, error } = await db.from('quiz_results').select('*').order('created_at',{ascending:false});
+  if (error) { alert('Не удалось получить результаты: ' + escapeError(error)); return; }
+  downloadFile('quiz-results.json',JSON.stringify(data || [],null,2),'application/json;charset=utf-8');
+}
+async function clearResults() {
+  if (!db || !adminSession) { alert('Сначала войди как администратор.'); return; }
+  if (!confirm('Удалить все результаты опросов из общей базы? Это действие нельзя отменить.')) return;
+  const { error } = await db.from('quiz_results').delete().not('id','is',null);
+  if (error) { alert('Не удалось удалить результаты: ' + escapeError(error)); return; }
+  await loadAdmin();
+}
+async function clearWishes() {
+  if (!db || !adminSession) { alert('Сначала войди как администратор.'); return; }
+  if (!confirm('Удалить ВСЕ пожелания из общей базы? Это действие нельзя отменить.')) return;
+  const { error } = await db.from('wishes').delete().not('id','is',null);
+  if (error) { alert('Не удалось удалить пожелания: ' + escapeError(error)); return; }
+  await loadAdmin();
+}
+
+// Восстанавливаем сессию администратора после перезагрузки страницы.
+(async function restoreAdminSession() {
+  if (!db) return;
+  const { data } = await db.auth.getSession();
+  const session = data && data.session;
+  if (!session || !session.user) return;
+  const { data: adminRecord, error } = await db
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+  if (!error && adminRecord) {
+    adminSession = true;
+    currentUser = 'Администратор';
+    show('admin');
+  } else {
+    await db.auth.signOut();
+  }
+})();
+
+loadGifts();
+</script>
+</body>
+</html>
