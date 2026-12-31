@@ -121,6 +121,7 @@ h1{color:#ffb5d1}
 
 /* =========================
    AVATAR (TOP RIGHT)
+   Скрыта только на экране входа
 ========================= */
 
 .ksyusha-avatar{
@@ -130,7 +131,7 @@ h1{color:#ffb5d1}
   width:62px;
   height:62px;
   border-radius:50%;
-  z-index:10005;
+  z-index:10010;
   border:2px solid #ff9cc5;
   background:linear-gradient(135deg,#ff5fa2,#8b3fd1);
   box-shadow:0 0 0 3px rgba(255,79,145,.22), 0 8px 22px rgba(0,0,0,.45);
@@ -152,6 +153,9 @@ h1{color:#ffb5d1}
   height:100%;
   object-fit:cover;
   display:block;
+  opacity:1;
+  transform:scale(1);
+  transition:opacity .28s ease, transform .28s ease;
 }
 
 .avatar-fallback{
@@ -505,6 +509,35 @@ h1{color:#ffb5d1}
   outline:2px solid #ff9cc5
 }
 
+.open-answer{
+  width:100%;
+  margin-top:10px;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid #ffffff30;
+  background:rgba(255,255,255,.08);
+  color:#fff;
+  font-size:15px;
+  font-family:inherit;
+  resize:vertical;
+  outline:none;
+  transition:.2s;
+}
+
+.open-answer::placeholder{
+  color:rgba(255,255,255,.45);
+}
+
+.open-answer:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(255,79,145,.2);
+}
+
+.open-answer:disabled{
+  opacity:.65;
+  cursor:not-allowed;
+}
+
 .result{
   font-size:19px;
   color:#ffc0d9;
@@ -568,6 +601,8 @@ h1{color:#ffb5d1}
 /* LETTER */
 
 .forYou-content{
+  position:relative;
+  z-index:10004;
   opacity:0;
   transform:translateY(24px) scale(.96);
   transition:opacity .65s ease, transform .65s cubic-bezier(.2,.9,.3,1.1);
@@ -584,10 +619,12 @@ h1{color:#ffb5d1}
   padding:30px;
   text-align:left;
   line-height:1.9;
-  background:rgba(255,255,255,.10);
-  border:1px solid #ffffff30;
+  background:linear-gradient(160deg, #351028 0%, #24071b 100%);
+  border:1px solid rgba(255,180,210,.38);
   border-radius:20px;
-  box-shadow:0 10px 35px rgba(0,0,0,.15)
+  box-shadow:0 12px 40px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.06);
+  position:relative;
+  z-index:10005;
 }
 
 .letter-card p{
@@ -614,11 +651,7 @@ h1{color:#ffb5d1}
 }
 
 /* =========================
-   CLASSIC ENVELOPE (FIXED GEOMETRY)
-   viewBox 380 x 310
-   Body: y = 80..280
-   Hinge: y = 80
-   V-cutout center: (190, 155)
+   CLASSIC ENVELOPE
 ========================= */
 
 .envelope-overlay{
@@ -669,7 +702,6 @@ h1{color:#ffb5d1}
   transform:translate(0,0) rotate(0) scale(1);
 }
 
-/* Задняя стенка конверта (тело y=80..280) */
 .env-back{
   position:absolute;
   inset:0;
@@ -683,7 +715,6 @@ h1{color:#ffb5d1}
   display:block;
 }
 
-/* Внутренняя тень конверта */
 .env-inside-shadow{
   position:absolute;
   left:2.5%;
@@ -696,13 +727,12 @@ h1{color:#ffb5d1}
   pointer-events:none;
 }
 
-/* Письмо: при закрытом конверте полностью спрятано внутри (y=158..274) */
 .env-letter-paper{
   position:absolute;
   left:10%;
   width:80%;
-  top:51%;        /* 158px из 310px — ниже центра V (155px) */
-  height:38%;     /* 118px, низ = 276px < 280px */
+  top:51%;
+  height:38%;
   background:#fffdf9;
   color:#4b1733;
   border-radius:7px 7px 2px 2px;
@@ -774,7 +804,6 @@ h1{color:#ffb5d1}
   animation:pulseHint 1.15s infinite alternate;
 }
 
-/* Передний карман конверта: V-вырез от (2,80) к (190,155) к (378,80) */
 .env-front{
   position:absolute;
   inset:0;
@@ -788,13 +817,12 @@ h1{color:#ffb5d1}
   display:block;
 }
 
-/* Верхний клапан: крепится ровно на верхней границе тела (y=80) */
 .env-top{
   position:absolute;
   left:0;
-  top:25.8%;      /* 80px из 310px */
+  top:25.8%;
   width:100%;
-  height:24.2%;   /* 75px из 310px */
+  height:24.2%;
   z-index:6;
   transform-origin:50% 0%;
   transform:scaleY(1);
@@ -899,10 +927,10 @@ h1{color:#ffb5d1}
 
 <canvas id="snowCanvas"></canvas>
 
-<!-- АВАТАРКА КСЮШИ (справа сверху) -->
-<div class="ksyusha-avatar" id="ksyushaAvatar" title="Ксюша ❤️">
-  <img id="avatarImg" src="avatar.jpg" alt="Ксюша" onerror="fallbackAvatar()">
-  <div id="avatarFallback" class="avatar-fallback" style="display:none">К</div>
+<!-- АВАТАРКА КСЮШИ (справа сверху; скрыта только на экране входа) -->
+<div class="ksyusha-avatar hidden" id="ksyushaAvatar" title="Ксюша ❤️">
+  <img id="avatarImg" src="" alt="Ксюша" style="display:none">
+  <div id="avatarFallback" class="avatar-fallback" style="display:flex">К</div>
 </div>
 
 <!-- LOGIN -->
@@ -1055,7 +1083,6 @@ h1{color:#ffb5d1}
   <div class="env-stage">
     <div class="envelope-scene" id="envelopeScene">
 
-      <!-- Задняя стенка тела конверта (y=80..280) -->
       <div class="env-back">
         <svg viewBox="0 0 380 310" preserveAspectRatio="none">
           <defs>
@@ -1075,7 +1102,6 @@ h1{color:#ffb5d1}
 
       <div class="env-inside-shadow"></div>
 
-      <!-- Письмо (при закрытом конверте полностью скрыто за карманом) -->
       <div class="env-letter-paper" id="envLetterPaper">
         <div class="env-letter-head">❤️ Для Ксюши</div>
         <div class="env-letter-sub">Новогоднее послание</div>
@@ -1091,7 +1117,6 @@ h1{color:#ffb5d1}
         <div class="env-letter-hint" id="letterHint">Вытяни письмо вверх ⬆</div>
       </div>
 
-      <!-- Передний карман (V-вырез ровно от (2,80) до (190,155) до (378,80)) -->
       <div class="env-front" id="envFront">
         <svg viewBox="0 0 380 310" preserveAspectRatio="none">
           <defs>
@@ -1113,7 +1138,6 @@ h1{color:#ffb5d1}
             </linearGradient>
           </defs>
 
-          <!-- Основа кармана с V-вырезом -->
           <path
             d="M 2 80 L 190 155 L 378 80 L 378 267 Q 378 279 366 279 L 14 279 Q 2 279 2 267 Z"
             fill="url(#pocketBase)"
@@ -1121,7 +1145,6 @@ h1{color:#ffb5d1}
             stroke-width="1.6"
           />
 
-          <!-- Левый боковой клапан -->
           <path
             d="M 2 80 L 190 155 L 2 279 Z"
             fill="url(#leftFlap)"
@@ -1130,7 +1153,6 @@ h1{color:#ffb5d1}
             stroke-linejoin="round"
           />
 
-          <!-- Правый боковой клапан -->
           <path
             d="M 378 80 L 190 155 L 378 279 Z"
             fill="url(#rightFlap)"
@@ -1139,7 +1161,6 @@ h1{color:#ffb5d1}
             stroke-linejoin="round"
           />
 
-          <!-- Нижний клапан -->
           <path
             d="M 2 279 L 190 155 L 378 279 Z"
             fill="url(#bottomFlap)"
@@ -1148,7 +1169,6 @@ h1{color:#ffb5d1}
             stroke-linejoin="round"
           />
 
-          <!-- Внутренний сгиб -->
           <path
             d="M 118 232 L 190 155 L 262 232"
             fill="none"
@@ -1160,7 +1180,6 @@ h1{color:#ffb5d1}
         </svg>
       </div>
 
-      <!-- Верхний клапан: треугольник с основанием на y=0 (тело y=80) -->
       <div class="env-top" id="envTop">
         <svg viewBox="0 0 380 75" preserveAspectRatio="none">
           <defs>
@@ -1327,6 +1346,30 @@ h1{color:#ffb5d1}
     <button onclick="toggleSnow()" id="snowToggleButton">
       ❄️ Выключить снег
     </button>
+
+    <hr style="border-color:#ffffff30;margin:25px 0">
+
+    <h3>🖼 Фотографии в аватарке</h3>
+
+    <p class="small">
+      Фото автоматически берутся из папки <b>photo</b> по порядку.
+    </p>
+
+    <label for="avatarInterval">Интервал смены фото (секунды):</label><br>
+
+    <input
+      type="range"
+      id="avatarInterval"
+      min="2"
+      max="60"
+      step="1"
+      value="6"
+      oninput="updateAvatarInterval(this.value)"
+    >
+
+    <p id="avatarIntervalText">Каждые 6 секунд</p>
+
+    <p id="avatarStatusText" class="small"></p>
   </div>
 
   <button onclick="show('home')">Назад</button>
@@ -1370,27 +1413,225 @@ h1{color:#ffb5d1}
 'use strict';
 
 /* =========================
-   AVATAR FALLBACK
+   AVATAR SYSTEM — AUTO-LOAD ALL PHOTOS FROM GitHub photo/ FOLDER
 ========================= */
 
-function fallbackAvatar() {
+let avatarIntervalSec = Math.max(
+  2,
+  Math.min(60, Number(localStorage.getItem('avatarInterval') ?? 6))
+);
+
+let avatarLoadedList = [];
+let avatarCurrentIndex = 0;
+let avatarRotationTimer = null;
+let avatarCacheBust = '';
+
+function getGitHubRepoInfo() {
+  const host = window.location.hostname;
+  const parts = window.location.pathname.split('/').filter(Boolean);
+
+  // GitHub Pages: username.github.io/repo/
+  if (host.endsWith('.github.io')) {
+    const owner = host.replace('.github.io', '');
+    const repo = parts.length > 0 ? parts[0] : host;
+    return { owner, repo };
+  }
+
+  // Если открыто не с GitHub Pages, но в адресе есть Serega-end
+  if (host.toLowerCase().includes('serega-end')) {
+    const repo = parts.length > 0 ? parts[0] : 'serega-end.github.io';
+    return { owner: 'Serega-end', repo };
+  }
+
+  return null;
+}
+
+function testImageLoad(url) {
+  return new Promise(resolve => {
+    const img = new Image();
+    let settled = false;
+
+    const finish = ok => {
+      if (settled) return;
+      settled = true;
+      resolve(ok ? url : null);
+    };
+
+    img.onload = () => finish(true);
+    img.onerror = () => finish(false);
+
+    setTimeout(() => finish(false), 2500);
+    img.src = url;
+  });
+}
+
+async function fetchPhotoFolderFromGitHubAPI() {
+  const info = getGitHubRepoInfo();
+  if (!info) return [];
+
+  try {
+    const apiUrl =
+      `https://api.github.com/repos/${encodeURIComponent(info.owner)}/${encodeURIComponent(info.repo)}/contents/photo?ref=main`;
+
+    const res = await fetch(apiUrl);
+    if (!res.ok) return [];
+
+    const items = await res.json();
+    if (!Array.isArray(items)) return [];
+
+    return items
+      .filter(item => item.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(item.name))
+      .map(item => `photo/${encodeURIComponent(item.name)}`);
+  } catch (e) {
+    return [];
+  }
+}
+
+function sortPhotos(list) {
+  return [...new Set(list)].sort((a, b) => {
+    const nameA = decodeURIComponent(a.split('/').pop());
+    const nameB = decodeURIComponent(b.split('/').pop());
+
+    const numA = (nameA.match(/(\d+)/) || [])[1];
+    const numB = (nameB.match(/(\d+)/) || [])[1];
+
+    if (numA && numB && Number(numA) !== Number(numB)) {
+      return Number(numA) - Number(numB);
+    }
+
+    return nameA.localeCompare(nameB);
+  });
+}
+
+async function loadAvatarCandidates() {
+  const statusEl = document.getElementById('avatarStatusText');
+
+  if (statusEl) {
+    statusEl.textContent = 'Ищем фото в папке photo...';
+  }
+
+  let found = [];
+
+  // 1) Главный способ: через GitHub API получаем реальные имена файлов в папке photo
+  found = await fetchPhotoFolderFromGitHubAPI();
+
+  // 2) Если API не сработал, пробуем стандартные имена
+  if (!found.length) {
+    const exts = ['jpg', 'jpeg', 'png', 'webp'];
+    const candidates = [];
+
+    for (let i = 1; i <= 25; i++) {
+      exts.forEach(ext => candidates.push(`photo/${i}.${ext}`));
+    }
+
+    ['avatar', 'photo', 'image', 'img', 'ksyusha'].forEach(name => {
+      exts.forEach(ext => candidates.push(`photo/${name}.${ext}`));
+      for (let i = 1; i <= 10; i++) {
+        exts.forEach(ext => candidates.push(`photo/${name}${i}.${ext}`));
+      }
+    });
+
+    const results = await Promise.all(candidates.map(testImageLoad));
+    found = results.filter(Boolean);
+  }
+
+  avatarLoadedList = sortPhotos(found);
+  avatarCurrentIndex = 0;
+
+  if (statusEl) {
+    statusEl.textContent = avatarLoadedList.length
+      ? ('Найдено фото: ' + avatarLoadedList.length)
+      : 'Фото в папке photo пока не найдены — показывается заглушка «К».';
+  }
+
+  if (avatarLoadedList.length > 0) {
+    setAvatarImage(avatarLoadedList[0], true);
+  } else {
+    setAvatarImage(null);
+  }
+
+  startAvatarRotation();
+}
+
+function setAvatarImage(url, instant) {
   const img = document.getElementById('avatarImg');
   const fb = document.getElementById('avatarFallback');
 
-  if (img.dataset.try === '1') {
-    img.dataset.try = '2';
-    img.src = 'avatar.png';
+  if (!img || !fb) return;
+
+  if (!url) {
+    img.style.display = 'none';
+    fb.style.display = 'flex';
     return;
   }
 
-  if (img.dataset.try === '2') {
-    img.dataset.try = '3';
-    img.src = 'ksyusha.jpg';
+  fb.style.display = 'none';
+  img.style.display = 'block';
+
+  if (instant) {
+    img.style.transition = 'none';
+    img.src = url;
+    img.style.opacity = '1';
+    img.style.transform = 'scale(1)';
+    void img.offsetWidth;
+    img.style.transition = 'opacity .28s ease, transform .28s ease';
     return;
   }
 
-  if (img) img.style.display = 'none';
-  if (fb) fb.style.display = 'flex';
+  img.style.opacity = '0';
+  img.style.transform = 'scale(.92)';
+
+  setTimeout(() => {
+    img.src = url;
+
+    const show = () => {
+      img.style.opacity = '1';
+      img.style.transform = 'scale(1)';
+    };
+
+    if (img.complete && img.naturalWidth > 0) {
+      show();
+    } else {
+      img.onload = show;
+      img.onerror = () => {};
+    }
+  }, 220);
+}
+
+function startAvatarRotation() {
+  clearInterval(avatarRotationTimer);
+
+  if (avatarLoadedList.length <= 1) return;
+
+  avatarRotationTimer = setInterval(() => {
+    if (!avatarLoadedList.length) return;
+
+    avatarCurrentIndex = (avatarCurrentIndex + 1) % avatarLoadedList.length;
+    setAvatarImage(avatarLoadedList[avatarCurrentIndex], false);
+  }, avatarIntervalSec * 1000);
+}
+
+function updateAvatarInterval(value) {
+  avatarIntervalSec = Math.max(2, Math.min(60, Number(value) || 6));
+
+  localStorage.setItem('avatarInterval', avatarIntervalSec);
+
+  const text = document.getElementById('avatarIntervalText');
+  if (text) {
+    text.textContent = 'Каждые ' + avatarIntervalSec + ' секунд';
+  }
+
+  startAvatarRotation();
+}
+
+function restoreAvatarSettings() {
+  const intervalInput = document.getElementById('avatarInterval');
+  const intervalText = document.getElementById('avatarIntervalText');
+
+  if (intervalInput) intervalInput.value = avatarIntervalSec;
+  if (intervalText) intervalText.textContent = 'Каждые ' + avatarIntervalSec + ' секунд';
+
+  loadAvatarCandidates();
 }
 
 /* SUPABASE CONFIGURATION */
@@ -1466,6 +1707,12 @@ function show(id) {
   });
 
   document.getElementById(id).classList.add('active');
+
+  /* Аватарка скрыта ТОЛЬКО на экране входа */
+  const avatarEl = document.getElementById('ksyushaAvatar');
+  if (avatarEl) {
+    avatarEl.classList.toggle('hidden', id === 'login');
+  }
 
   if (id === 'wishes') loadWishes();
 
@@ -1720,7 +1967,10 @@ const questionsK = [
   {q:'8. Любимый сюжет фильма?',a:['Комедия','Драма','Приключения'],c:-1},
   {q:'9. Любимый сериал?',a:['Первый вариант','Второй вариант','Третий вариант'],c:-1},
   {q:'10. Любимый фильм?',a:['Первый вариант','Второй вариант','Третий вариант'],c:-1},
-  {q:'11. Любимое блюдо?',a:['Пицца','Паста','Другое'],c:-1}
+  {q:'11. Любимое блюдо?',a:['Пицца','Паста','Другое'],c:-1},
+  {q:'12. Что вы хотите в новогоднюю ночь?',open:true},
+  {q:'13. Какое твоё самое заветное желание на этот Новый год?',open:true},
+  {q:'14. Что бы ты хотела получить в подарок?',open:true}
 ];
 
 const questionsS = [
@@ -1751,9 +2001,13 @@ function createQuiz(id, questions) {
 
     html += `<div class="question"><h3>${q.q}</h3>`;
 
-    q.a.forEach((a,j) => {
-      html += `<button type="button" class="answer" onclick="chooseAnswer('${id}',${i},${j})">${a}</button>`;
-    });
+    if (q.open) {
+      html += `<textarea class="open-answer" rows="2" maxlength="500" placeholder="Напиши свой ответ..." oninput="setOpenAnswer('${id}',${i},this.value)"></textarea>`;
+    } else {
+      q.a.forEach((a,j) => {
+        html += `<button type="button" class="answer" onclick="chooseAnswer('${id}',${i},${j})">${a}</button>`;
+      });
+    }
 
     html += '</div>';
   });
@@ -1763,6 +2017,11 @@ function createQuiz(id, questions) {
     `<div class="result" id="${id}Result"></div>`;
 
   container.innerHTML = html;
+}
+
+function setOpenAnswer(id,q,value) {
+  if (submitted[id]) return;
+  quizAnswers[id][q] = value;
 }
 
 function chooseAnswer(id,q,a) {
@@ -1794,12 +2053,20 @@ async function checkQuiz(id) {
   const questions = id === 'quizK' ? questionsK : questionsS;
   const answers = quizAnswers[id];
 
-  if (answers.filter(x => x !== undefined).length !== questions.length) {
+  const allAnswered = questions.every((q,i) => {
+    if (q.open) {
+      return typeof answers[i] === 'string' && answers[i].trim().length > 0;
+    }
+    return answers[i] !== undefined;
+  });
+
+  if (!allAnswered) {
     alert('Ответь сначала на все вопросы ❤️');
     return;
   }
 
   const score = questions.reduce((sum,q,i) => {
+    if (q.open) return sum + 1;
     return sum + (q.c === -1 || answers[i] === q.c ? 1 : 0);
   },0);
 
@@ -1814,12 +2081,22 @@ async function checkQuiz(id) {
     date: new Date().toLocaleString('ru-RU'),
     score,
     total: questions.length,
-    answers: questions.map((q,i) => ({
-      question:q.q,
-      answer:q.a[answers[i]],
-      correct:q.c === -1 ? 'Любой вариант' : q.a[q.c],
-      isCorrect:q.c === -1 || answers[i] === q.c
-    }))
+    answers: questions.map((q,i) => {
+      if (q.open) {
+        return {
+          question: q.q,
+          answer: String(answers[i]).trim(),
+          correct: 'Развёрнутый ответ',
+          isCorrect: true
+        };
+      }
+      return {
+        question:q.q,
+        answer:q.a[answers[i]],
+        correct:q.c === -1 ? 'Любой вариант' : q.a[q.c],
+        isCorrect:q.c === -1 || answers[i] === q.c
+      };
+    })
   };
 
   const button = document.getElementById(id+'Submit');
@@ -1847,6 +2124,10 @@ async function checkQuiz(id) {
 
   document.querySelectorAll(`#${id} .answer`).forEach(b => {
     b.disabled = true;
+  });
+
+  document.querySelectorAll(`#${id} .open-answer`).forEach(t => {
+    t.disabled = true;
   });
 
   document.getElementById(id+'Result').textContent =
@@ -2363,7 +2644,7 @@ let letterStartY = 0;
 
 let envelopeTimer = null;
 
-const LETTER_OPEN_Y = -132; // поднимает письмо так, чтобы оно красиво торчало из конверта
+const LETTER_OPEN_Y = -104;
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
@@ -2430,8 +2711,6 @@ function startForYouAnimation() {
   }, 1050);
 }
 
-/* --- Шаг 1: переворачиваем верхний клапан вокруг верхней грани --- */
-
 envTop.addEventListener('pointerdown', e => {
   if (envelopeFinished || flapOpened) return;
   if (!envelopeScene.classList.contains('landed')) return;
@@ -2449,14 +2728,11 @@ envTop.addEventListener('pointermove', e => {
   const dy = flapStartY - e.clientY;
   flapProgress = clamp(dy / 70, 0, 1);
 
-  // Плавный 2D-переворот вокруг верхней грани: 1 -> 0 -> -1
   const scaleY = 1 - flapProgress * 2;
   envTop.style.transform = `scaleY(${scaleY.toFixed(3)})`;
 
-  // Когда клапан переворачивается вверх — уходит за письмо и карман
   envTop.style.zIndex = (flapProgress > 0.45) ? '1' : '6';
 
-  // Прячем печать и подсказку при перевороте
   const hideUI = flapProgress > 0.35 ? 0 : 1;
   envSeal.style.opacity = hideUI;
   topHint.style.opacity = hideUI;
@@ -2490,15 +2766,14 @@ function openFlap() {
   flapProgress = 1;
 
   envTop.classList.add('opening');
-  envTop.style.transform = 'scaleY(-1)'; // клапан остаётся прикреплённым и смотрит вверх
-  envTop.style.zIndex = '1';             // за письмом и телом конверта
+  envTop.style.transform = 'scaleY(-1)';
+  envTop.style.zIndex = '1';
   envTop.classList.remove('active');
   envTop.style.pointerEvents = 'none';
 
   envSeal.style.display = 'none';
   topHint.style.display = 'none';
 
-  // Письмо появляется и красиво поднимается из конверта
   envLetterPaper.classList.add('can-pull');
   envLetterPaper.style.transition = 'transform .48s cubic-bezier(.2,.8,.3,1) .08s';
   envLetterPaper.style.transform = `translateY(${LETTER_OPEN_Y}px)`;
@@ -2509,8 +2784,6 @@ function openFlap() {
     envStatusText.textContent = 'Клапан открыт! Теперь вытяни письмо вверх ⬆';
   }
 }
-
-/* --- Шаг 2: вытягиваем письмо --- */
 
 envLetterPaper.addEventListener('pointerdown', e => {
   if (envelopeFinished || !flapOpened || letterTaken) return;
@@ -3012,6 +3285,7 @@ restoreGarlandSettings();
 
 loadGifts();
 loadOpenedGiftMessages();
+restoreAvatarSettings();
 
 </script>
 
