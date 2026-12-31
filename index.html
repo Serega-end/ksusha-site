@@ -108,7 +108,18 @@ h1{color:#ffb5d1}
   padding:9px 18px
 }
 
-/* 3D heart */
+/* SNOW */
+
+#snowCanvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:9999
+}
+
+/* 3D HEART */
 
 .heart-area{
   width:min(390px,90vw);
@@ -145,7 +156,7 @@ h1{color:#ffb5d1}
   white-space:nowrap
 }
 
-/* tree */
+/* TREE */
 
 .tree-container{
   width:290px;
@@ -159,7 +170,7 @@ h1{color:#ffb5d1}
   position:absolute;
   top:-5px;
   left:125px;
-  z-index:4
+  z-index:6
 }
 
 .tree-part{
@@ -205,7 +216,7 @@ h1{color:#ffb5d1}
 
 .tree-decoration{
   position:absolute;
-  z-index:3;
+  z-index:4;
   font-size:19px
 }
 
@@ -214,6 +225,46 @@ h1{color:#ffb5d1}
 .d3{top:195px;left:175px}
 .d4{top:240px;left:120px}
 .d5{top:180px;left:135px}
+
+/* GARLAND */
+
+#garland{
+  position:absolute;
+  inset:25px 0 25px;
+  z-index:5;
+  pointer-events:none
+}
+
+#garland svg{
+  width:100%;
+  height:100%;
+  overflow:visible
+}
+
+.garland-wire{
+  fill:none;
+  stroke:#d7c58a;
+  stroke-width:2;
+  opacity:.85
+}
+
+.garland-bulb{
+  stroke:#ffffff;
+  stroke-width:1;
+  animation:garlandGlow 1.5s infinite alternate;
+  filter:drop-shadow(0 0 5px var(--bulb-color))
+}
+
+@keyframes garlandGlow{
+  from{
+    opacity:.45;
+    filter:drop-shadow(0 0 2px var(--bulb-color))
+  }
+  to{
+    opacity:1;
+    filter:drop-shadow(0 0 10px var(--bulb-color))
+  }
+}
 
 .gifts{
   display:flex;
@@ -264,7 +315,7 @@ h1{color:#ffb5d1}
   padding:12px
 }
 
-/* quizzes */
+/* QUIZZES */
 
 .question{
   background:#ffffff0d;
@@ -295,7 +346,7 @@ h1{color:#ffb5d1}
   margin:15px
 }
 
-/* wishes */
+/* WISHES */
 
 .wish-item{
   text-align:left;
@@ -324,7 +375,7 @@ h1{color:#ffb5d1}
   list-style:none
 }
 
-/* admin */
+/* ADMIN */
 
 .admin-item{
   text-align:left;
@@ -349,7 +400,7 @@ h1{color:#ffb5d1}
 
 .danger{background:#a52c4e}
 
-/* NEW: letter */
+/* LETTER */
 
 .letter-card{
   max-width:700px;
@@ -401,6 +452,8 @@ h1{color:#ffb5d1}
 </head>
 
 <body>
+
+<canvas id="snowCanvas"></canvas>
 
 <!-- LOGIN -->
 
@@ -513,18 +566,14 @@ h1{color:#ffb5d1}
   <button onclick="show('home')">Назад</button>
 </section>
 
-<!-- NEW: FOR YOU -->
+<!-- FOR YOU -->
 
 <section id="forYou" class="screen">
-
   <h1>💌 Для вас ❤️</h1>
   <p>Небольшое новогоднее послание</p>
 
   <div class="letter-card">
-
-    <h2 class="letter-title">
-      Послание для Ксюши ❤️
-    </h2>
+    <h2 class="letter-title">Послание для Ксюши ❤️</h2>
 
     <p>
       <u>Ксюша</u>, сестра (как тебе удобнее :>), настал новый год.
@@ -533,22 +582,17 @@ h1{color:#ffb5d1}
     <p>
       Я хочу поблагодарить тебя за те эмоции которые были рядом с тобой, за те истории которые произошли за два месяца. Любопытно как же быстро прошло это время, как говорится. Ю а за бест френд. Бал(хоть и на дискотеке), спасибо что предложила(правда как запасной вариант) ) и согласилась на медляк :D. Ладно. Юноши и преподы которые там были шутили мне про это расскажу при встрече). Теперь желания), театр для тебя жизнь, поэтому желаю успехов в актёрстве. Ещё немного и будешь голивудской звездой:). Больше счастья, здоровья и исполнения мечты, пусть твоя жизнь идет так, как захочешь этого ты. Я поздравляю тебя с новым годом!
     </p>
-   </br>
+
     <p>
-      было несколько вариантов текста для поздравляния, но про них расскажу при встрече :)
+      Было несколько вариантов текста для поздравления, но про них расскажу при встрече :)
     </p>
 
-    <div class="letter-heart">
-      ❤️ ❤️ ❤️
-    </div>
-    <p class="letter-signature">
-      С Новым годом! ❤️
-    </p>
+    <div class="letter-heart">❤️ ❤️ ❤️</div>
 
+    <p class="letter-signature">С Новым годом! ❤️</p>
   </div>
 
   <button onclick="show('home')">← Назад</button>
-
 </section>
 
 <!-- CHRISTMAS TREE -->
@@ -558,6 +602,9 @@ h1{color:#ffb5d1}
   <p>Выбирай подарок и открывай сюрприз!</p>
 
   <div class="tree-container">
+
+    <div id="garland"></div>
+
     <div class="tree-star">⭐</div>
     <div class="tree-part one"></div>
     <div class="tree-part two"></div>
@@ -612,6 +659,69 @@ h1{color:#ffb5d1}
     <br>
 
     <button onclick="changeColor('#791044')">Вернуть исходный цвет</button>
+
+    <hr style="border-color:#ffffff30;margin:25px 0">
+
+    <h3>❄️ Настройки снега</h3>
+
+    <label for="snowAmount">Количество снежинок:</label>
+    <br>
+
+    <input
+      type="range"
+      id="snowAmount"
+      min="0"
+      max="200"
+      value="70"
+      oninput="updateSnowAmount(this.value)"
+    >
+
+    <p id="snowAmountText">70 снежинок</p>
+
+    <label for="snowSize">Размер снежинок:</label>
+    <br>
+
+    <input
+      type="range"
+      id="snowSize"
+      min="1"
+      max="10"
+      value="4"
+      oninput="updateSnowSize(this.value)"
+    >
+
+    <p id="snowSizeText">Размер: 4</p>
+
+    <button onclick="toggleSnow()" id="snowToggleButton">
+      ❄️ Выключить снег
+    </button>
+
+    <hr style="border-color:#ffffff30;margin:25px 0">
+
+    <h3>🎄 Настройки гирлянды</h3>
+
+    <p>Выбери цвета, которыми будут переливаться лампочки.</p>
+
+    <input
+      type="text"
+      id="garlandColors"
+      value="#ff3333, #ffff00, #00ffcc, #ff66cc"
+      placeholder="#ff3333, #ffff00, #00ffcc"
+      style="width:95%;max-width:400px"
+    >
+
+    <p class="small">
+      Укажи несколько HEX-цветов через запятую.
+      Например: #ff0000, #00ff00, #0000ff
+    </p>
+
+    <button onclick="applyGarlandColors()">
+      ✨ Применить цвета гирлянды
+    </button>
+
+    <button onclick="setDefaultGarlandColors()">
+      Вернуть стандартные цвета
+    </button>
   </div>
 
   <button onclick="show('home')">Назад</button>
@@ -1178,7 +1288,7 @@ async function loadWishes() {
 async function saveWish() {
 
   if (!db) {
-    alert('Общая база не настроена. Добавь URL и ключ Supabase в код.');
+    alert('Общая база не настроена. Добавь URL и publishable key в код.');
     return;
   }
 
@@ -1550,6 +1660,315 @@ async function clearWishes() {
   await loadAdmin();
 }
 
+/* =========================
+   SNOW SYSTEM
+========================= */
+
+const snowCanvas = document.getElementById('snowCanvas');
+const snowCtx = snowCanvas.getContext('2d');
+
+let snowAmount = Math.max(
+  0,
+  Math.min(200, Number(localStorage.getItem('snowAmount') ?? 70))
+);
+
+let snowSize = Math.max(
+  1,
+  Math.min(10, Number(localStorage.getItem('snowSize') ?? 4))
+);
+
+let snowEnabled = localStorage.getItem('snowEnabled') !== 'false';
+
+let snowflakes = [];
+
+function resizeSnowCanvas() {
+  const ratio = window.devicePixelRatio || 1;
+
+  snowCanvas.width = window.innerWidth * ratio;
+  snowCanvas.height = window.innerHeight * ratio;
+
+  snowCanvas.style.width = window.innerWidth + 'px';
+  snowCanvas.style.height = window.innerHeight + 'px';
+
+  snowCtx.setTransform(ratio,0,0,ratio,0,0);
+
+  createSnowflakes();
+}
+
+function createSnowflakes() {
+  snowflakes = [];
+
+  for (let i=0;i<snowAmount;i++) {
+    snowflakes.push({
+      x:Math.random()*window.innerWidth,
+      y:Math.random()*window.innerHeight,
+      speed:0.5+Math.random()*1.5,
+      drift:Math.random()*0.8-0.4,
+      opacity:0.4+Math.random()*0.6
+    });
+  }
+}
+
+function drawSnow() {
+  snowCtx.clearRect(
+    0,0,window.innerWidth,window.innerHeight
+  );
+
+  if (snowEnabled && snowAmount>0) {
+
+    snowflakes.forEach(flake => {
+
+      snowCtx.beginPath();
+
+      snowCtx.arc(
+        flake.x,
+        flake.y,
+        snowSize*(0.5+flake.opacity*0.5),
+        0,
+        Math.PI*2
+      );
+
+      snowCtx.fillStyle =
+        `rgba(255,255,255,${flake.opacity})`;
+
+      snowCtx.fill();
+
+      flake.y+=flake.speed;
+      flake.x+=flake.drift;
+
+      if (flake.y>window.innerHeight+10) {
+        flake.y=-10;
+        flake.x=Math.random()*window.innerWidth;
+      }
+
+      if (flake.x>window.innerWidth+10) {
+        flake.x=-10;
+      }
+
+      if (flake.x<-10) {
+        flake.x=window.innerWidth+10;
+      }
+
+    });
+  }
+
+  requestAnimationFrame(drawSnow);
+}
+
+function updateSnowAmount(value) {
+  snowAmount=Math.max(0,Math.min(200,Number(value)));
+
+  localStorage.setItem('snowAmount',snowAmount);
+
+  document.getElementById('snowAmountText').textContent =
+    snowAmount+' снежинок';
+
+  createSnowflakes();
+}
+
+function updateSnowSize(value) {
+  snowSize=Math.max(1,Math.min(10,Number(value)));
+
+  localStorage.setItem('snowSize',snowSize);
+
+  document.getElementById('snowSizeText').textContent =
+    'Размер: '+snowSize;
+}
+
+function toggleSnow() {
+  snowEnabled=!snowEnabled;
+
+  localStorage.setItem('snowEnabled',snowEnabled);
+
+  document.getElementById('snowToggleButton').textContent =
+    snowEnabled
+      ? '❄️ Выключить снег'
+      : '❄️ Включить снег';
+}
+
+function restoreSnowSettings() {
+
+  document.getElementById('snowAmount').value=snowAmount;
+  document.getElementById('snowSize').value=snowSize;
+
+  document.getElementById('snowAmountText').textContent =
+    snowAmount+' снежинок';
+
+  document.getElementById('snowSizeText').textContent =
+    'Размер: '+snowSize;
+
+  document.getElementById('snowToggleButton').textContent =
+    snowEnabled
+      ? '❄️ Выключить снег'
+      : '❄️ Включить снег';
+}
+
+window.addEventListener('resize',resizeSnowCanvas);
+
+resizeSnowCanvas();
+restoreSnowSettings();
+drawSnow();
+
+
+/* =========================
+   CHRISTMAS GARLAND
+========================= */
+
+const garland=document.getElementById('garland');
+
+let garlandColors=[
+  '#ff3333',
+  '#ffff00',
+  '#00ffcc',
+  '#ff66cc'
+];
+
+function createGarland() {
+
+  garland.innerHTML='';
+
+  const svgNS='http://www.w3.org/2000/svg';
+
+  const svg=document.createElementNS(svgNS,'svg');
+
+  svg.setAttribute('viewBox','0 0 290 300');
+  svg.setAttribute('preserveAspectRatio','none');
+
+  // Провод гирлянды
+
+  const wire=document.createElementNS(svgNS,'path');
+
+  wire.setAttribute(
+    'd',
+    'M 45 45 Q 145 100 245 75 '+
+    'Q 180 130 75 145 '+
+    'Q 145 190 220 180 '+
+    'Q 145 235 95 250'
+  );
+
+  wire.setAttribute('class','garland-wire');
+
+  svg.appendChild(wire);
+
+  // Лампочки
+
+  const positions=[
+    [45,45],
+    [90,65],
+    [145,80],
+    [195,85],
+    [245,75],
+    [205,105],
+    [155,125],
+    [110,140],
+    [75,145],
+    [115,170],
+    [165,185],
+    [220,180],
+    [185,210],
+    [140,230],
+    [95,250]
+  ];
+
+  positions.forEach((position,index)=>{
+
+    const bulb=document.createElementNS(svgNS,'circle');
+
+    bulb.setAttribute('cx',position[0]);
+    bulb.setAttribute('cy',position[1]);
+    bulb.setAttribute('r','5');
+
+    bulb.setAttribute('class','garland-bulb');
+
+    const color=
+      garlandColors[index%garlandColors.length];
+
+    bulb.style.setProperty('--bulb-color',color);
+    bulb.style.fill=color;
+
+    bulb.style.animationDelay=(index*0.12)+'s';
+
+    svg.appendChild(bulb);
+
+  });
+
+  garland.appendChild(svg);
+}
+
+function applyGarlandColors() {
+
+  const input=
+    document.getElementById('garlandColors').value;
+
+  const colors=input
+    .split(',')
+    .map(color=>color.trim())
+    .filter(color=>/^#[0-9a-f]{6}$/i.test(color));
+
+  if (!colors.length) {
+    alert('Укажи хотя бы один правильный HEX-цвет. Например #ff0000');
+    return;
+  }
+
+  garlandColors=colors;
+
+  localStorage.setItem(
+    'garlandColors',
+    JSON.stringify(garlandColors)
+  );
+
+  createGarland();
+}
+
+function setDefaultGarlandColors() {
+
+  garlandColors=[
+    '#ff3333',
+    '#ffff00',
+    '#00ffcc',
+    '#ff66cc'
+  ];
+
+  document.getElementById('garlandColors').value=
+    garlandColors.join(', ');
+
+  localStorage.setItem(
+    'garlandColors',
+    JSON.stringify(garlandColors)
+  );
+
+  createGarland();
+}
+
+function restoreGarlandSettings() {
+
+  try {
+
+    const saved=JSON.parse(
+      localStorage.getItem('garlandColors')
+    );
+
+    if (
+      Array.isArray(saved) &&
+      saved.length &&
+      saved.every(color=>/^#[0-9a-f]{6}$/i.test(color))
+    ) {
+      garlandColors=saved;
+    }
+
+  } catch {
+    // Оставляем стандартные цвета.
+  }
+
+  document.getElementById('garlandColors').value=
+    garlandColors.join(', ');
+
+  createGarland();
+}
+
+restoreGarlandSettings();
+
+
 /* RESTORE ADMIN SESSION */
 
 (async function restoreAdminSession() {
@@ -1558,20 +1977,20 @@ async function clearWishes() {
 
   const { data } = await db.auth.getSession();
 
-  const session = data && data.session;
+  const session=data && data.session;
 
   if (!session || !session.user) return;
 
   const { data: adminRecord, error } = await db
     .from('admin_users')
     .select('user_id')
-    .eq('user_id', session.user.id)
+    .eq('user_id',session.user.id)
     .maybeSingle();
 
   if (!error && adminRecord) {
 
-    adminSession = true;
-    currentUser = 'Администратор';
+    adminSession=true;
+    currentUser='Администратор';
 
     show('admin');
 
